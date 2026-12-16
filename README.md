@@ -55,7 +55,7 @@ git -C "$HOME/.agents/skills/korean-humanize" pull --ff-only
 
 [변경 기록](CHANGELOG.md)을 확인한 뒤 GitHub Issues에서 ‘윤문 피드백’을 선택하세요. 원문과 윤문본을 올리기 전에 개인 정보와 업무상 비밀을 지워 주세요.
 
-스킬을 수정할 때는 기존 규칙부터 보강하세요. 다음 세 가지를 확인한 뒤 [변경 기록](CHANGELOG.md)을 갱신하고 PR을 올려 주세요.
+스킬을 수정할 때는 기존 규칙부터 보강하세요. 수정 전후 결과는 [evals/cases.md](evals/cases.md)의 원문으로 비교하고 [evals/results.md](evals/results.md)에 기록할 수 있습니다. 다음 세 가지를 확인한 뒤 [변경 기록](CHANGELOG.md)을 갱신하고 PR을 올려 주세요.
 
 - 위 계약서 원문을 스킬로 윤문한 뒤에도 회사가 장애를 인지한 시점부터 24시간을 계산하나요?
 - 독자의 이해를 돕는 비유가 남아 있나요?
