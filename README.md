@@ -49,7 +49,7 @@ git -C "$HOME/.agents/skills/korean-humanize" pull --ff-only
 
 ### 설치 없이 쓸 때
 
-[SKILL.md](SKILL.md)를 첨부하고 파일의 지침에 따라 윤문해 달라고 요청하세요. 계약서나 대외 문서처럼 꼼꼼히 검수할 글이면 [references/examples.md](references/examples.md)도 함께 첨부하세요. 첨부한 파일은 자동으로 업데이트되지 않습니다.
+[SKILL.md](SKILL.md)를 첨부하고 파일의 지침에 따라 윤문해 달라고 요청하세요. 첨부한 파일은 자동으로 업데이트되지 않습니다.
 
 ## 개선에 참여하기
 
