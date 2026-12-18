@@ -53,17 +53,26 @@ AI 문장 원본: 토큰 만료 시간 비교 기준을 UTC로 통일했고, 로
    - **Gemini**: `Gem` → `지침`
 
 #### Claude Code
-아래 명령을 터미널에 붙여 넣으면 모든 세션에 자동 적용됩니다. 이후에는 `git pull`만 하면 자동으로 최신 버전이 반영됩니다.
+아래 명령을 터미널에 실행하면 모든 세션에 자동 적용됩니다. 이후에는 `git pull`만 하면 최신 버전이 바로 반영됩니다.
 
+- **macOS · Linux**
 ```bash
-mkdir -p "$HOME/.agents/skills" "$HOME/.claude/rules"
-git clone https://github.com/jephie1108-prog/korean-humanize.git "$HOME/.agents/skills/korean-humanize"
-ln -s "$HOME/.agents/skills/korean-humanize/SKILL.md" "$HOME/.claude/rules/korean-humanize.md"
+mkdir -p "$HOME/.agents/skills" "$HOME/.claude/rules" && git clone https://github.com/jephie1108-prog/korean-humanize.git "$HOME/.agents/skills/korean-humanize" && ln -sf "$HOME/.agents/skills/korean-humanize/SKILL.md" "$HOME/.claude/rules/korean-humanize.md"
+```
+
+- **Windows (PowerShell)** — 관리자 권한 불필요
+```powershell
+git clone https://github.com/jephie1108-prog/korean-humanize.git "$HOME\.agents\skills\korean-humanize"; New-Item -ItemType Directory -Force "$HOME\.claude" | Out-Null; Add-Content "$HOME\.claude\CLAUDE.md" "`n@~/.agents/skills/korean-humanize/SKILL.md"
 ```
 
 #### Codex · Cursor
-- **Codex**: `~/.codex/AGENTS.md`에 [SKILL.md](SKILL.md) 본문을 붙여 넣으면 매 세션에 자동 적용됩니다.
-- **Cursor**: `.cursor/rules` 폴더에 규칙 파일로 추가하면 됩니다.
+- **Codex 앱·웹(클라우드)**: 스킬을 설치한 뒤 `설정 → 개인 설정 → 맞춤 지침 → Codex`에 아래 두 줄을 추가합니다.
+  ```text
+  모든 한국어 답변에 korean-humanize 스킬을 기본으로 적용한다.
+  사용자가 별도로 호출하지 않아도 항상 적용한다.
+  ```
+- **Codex CLI**: `~/.codex/AGENTS.md`에 [SKILL.md](SKILL.md) 본문을 붙여 넣습니다.
+- **Cursor**: `.cursor/rules` 폴더에 규칙 파일로 추가합니다.
 
 ### 2. 필요 시 수동 윤문
 
