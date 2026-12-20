@@ -60,7 +60,7 @@ AI 문장 원본: 토큰 만료 시간 비교 기준을 UTC로 통일했고, 로
 mkdir -p "$HOME/.agents/skills" "$HOME/.claude/rules" && git clone https://github.com/jephie1108-prog/korean-humanize.git "$HOME/.agents/skills/korean-humanize" && ln -sf "$HOME/.agents/skills/korean-humanize/SKILL.md" "$HOME/.claude/rules/korean-humanize.md"
 ```
 
-- **Windows (PowerShell)** — 관리자 권한 불필요
+- **Windows (PowerShell)** (관리자 권한 불필요)
 ```powershell
 git clone https://github.com/jephie1108-prog/korean-humanize.git "$HOME\.agents\skills\korean-humanize"; New-Item -ItemType Directory -Force "$HOME\.claude" | Out-Null; Add-Content "$HOME\.claude\CLAUDE.md" "`n@~/.agents/skills/korean-humanize/SKILL.md"
 ```
