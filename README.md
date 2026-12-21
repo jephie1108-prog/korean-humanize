@@ -51,7 +51,7 @@ CLI 도구는 `~/.agents/skills/` 폴더에 스킬을 내려받기만 하면 AI�
 | 웹 채팅 AI | 서비스별 지침 칸에 본문 붙여넣기 | 불가 (수동 재복사) |
 | Claude Code | `~/.claude/rules/` 링크 (Windows는 `CLAUDE.md` 참조) | 가능 |
 | Antigravity | `~/.gemini/config/rules/`에 `always_on` 규칙으로 연결 | 가능 |
-| Codex CLI | `~/.codex/AGENTS.md`에 스킬 호출 지침 또는 본문 추가 | 방식에 따라 다름 |
+| Codex CLI | `${CODEX_HOME:-~/.codex}/AGENTS.md`에 스킬 호출 지침 또는 본문 추가 | 방식에 따라 다름 |
 | Cursor | `Settings → Rules → User Rules`에 본문 붙여넣기 | 불가 (수동 재복사) |
 
 #### 웹 채팅 AI (ChatGPT · Claude · Gemini)
@@ -97,13 +97,15 @@ Antigravity는 `~/.gemini/config/rules/` 안의 규칙 파일에 `trigger: alway
 
 **macOS · Linux**
 ```bash
+rule="$HOME/.gemini/config/rules/korean-humanize.md"
 mkdir -p "$HOME/.agents/skills" "$HOME/.gemini/config/rules" &&
 if [ -d "$HOME/.agents/skills/korean-humanize/.git" ]; then
   git -C "$HOME/.agents/skills/korean-humanize" pull --ff-only
 else
   git clone https://github.com/jephie1108-prog/korean-humanize.git "$HOME/.agents/skills/korean-humanize"
 fi &&
-cat <<'EOF' > "$HOME/.gemini/config/rules/korean-humanize.md"
+if [ -L "$rule" ]; then rm -f "$rule"; fi &&
+cat <<'EOF' > "$rule"
 ---
 trigger: always_on
 description: "처음부터 한눈에 읽히는 한국어 AI 답변 기준"
@@ -116,17 +118,22 @@ EOF
 ```powershell
 $repo = "$HOME\.agents\skills\korean-humanize"
 $rulesDir = "$HOME\.gemini\config\rules"
+$rule = Join-Path $rulesDir "korean-humanize.md"
 
 New-Item -ItemType Directory -Force "$HOME\.agents\skills", $rulesDir | Out-Null
 if (Test-Path "$repo\.git") { git -C $repo pull --ff-only } else { git clone https://github.com/jephie1108-prog/korean-humanize.git $repo }
 if ($LASTEXITCODE -eq 0) {
+  $existing = Get-Item -LiteralPath $rule -Force -ErrorAction SilentlyContinue
+  if ($existing -and (($existing.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $existing.LinkType)) {
+    Remove-Item -LiteralPath $rule -Force
+  }
 @"
 ---
 trigger: always_on
 description: "처음부터 한눈에 읽히는 한국어 AI 답변 기준"
 ---
 @[korean-humanize](~/.agents/skills/korean-humanize/SKILL.md)
-"@ | Set-Content -Path "$rulesDir\korean-humanize.md" -Encoding UTF8
+"@ | Set-Content -Path $rule -Encoding UTF8
 }
 ```
 
@@ -134,20 +141,21 @@ description: "처음부터 한눈에 읽히는 한국어 AI 답변 기준"
 
 #### Codex (CLI · 앱 · 웹)
 
-**Codex CLI**는 상황에 따라 아래 두 방식 중 하나를 고릅니다.
+**Codex CLI**는 상황에 따라 아래 두 방식 중 하나를 고릅니다. `CODEX_HOME` 환경변수를 따로 지정했다면 `~/.codex` 대신 그 폴더를 씁니다.
 - **스킬 연결 방식 (추천)**: 프로젝트 `AGENTS.md`가 크거나 `git pull` 자동 반영을 원할 때 씁니다. 지침 용량 한도(기본 32 KiB)를 거의 쓰지 않습니다. 다만 매 세션 AI가 스킬을 불러오는 방식이라 아주 짧은 질문에서는 간혹 건너뛸 수 있습니다.
-- **본문 직접 붙여넣기**: 매 턴 빠짐없이 적용돼야 할 때 씁니다. `~/.codex/AGENTS.md`(Windows: `%USERPROFILE%\.codex\AGENTS.md`)에 [SKILL.md](SKILL.md) 본문(맨 위 `---` 설정 제외)을 붙여 넣습니다. 본문이 약 14.4 KiB로 기본 한도(전체 `AGENTS.md` 합산 32 KiB)의 절반 가까이를 차지하므로, 프로젝트 `AGENTS.md`가 크다면 `~/.codex/config.toml`에 `project_doc_max_bytes = 65536`을 추가하세요.
+- **본문 직접 붙여넣기**: 매 턴 빠짐없이 적용돼야 할 때 씁니다. `${CODEX_HOME:-~/.codex}/AGENTS.md`(Windows 기본: `%USERPROFILE%\.codex\AGENTS.md`, `CODEX_HOME` 지정 시 `%CODEX_HOME%\AGENTS.md`)에 [SKILL.md](SKILL.md) 본문(맨 위 `---` 설정 제외)을 붙여 넣습니다. 본문이 약 14.4 KiB로 기본 한도(전체 `AGENTS.md` 합산 32 KiB)의 절반 가까이를 차지하므로, 프로젝트 `AGENTS.md`가 크다면 같은 폴더의 `config.toml`에 `project_doc_max_bytes = 65536`을 추가하세요.
 
 **스킬 연결 방식 (macOS · Linux)**
 ```bash
-mkdir -p "$HOME/.agents/skills" "$HOME/.codex" &&
+codex_dir="${CODEX_HOME:-$HOME/.codex}"
+mkdir -p "$HOME/.agents/skills" "$codex_dir" &&
 if [ -d "$HOME/.agents/skills/korean-humanize/.git" ]; then
   git -C "$HOME/.agents/skills/korean-humanize" pull --ff-only
 else
   git clone https://github.com/jephie1108-prog/korean-humanize.git "$HOME/.agents/skills/korean-humanize"
 fi &&
-if ! grep -Fq "korean-humanize 스킬을 기본으로 적용한다." "$HOME/.codex/AGENTS.md" 2>/dev/null; then
-  cat <<'EOF' >> "$HOME/.codex/AGENTS.md"
+if ! grep -Fq "korean-humanize 스킬을 기본으로 적용한다." "$codex_dir/AGENTS.md" 2>/dev/null; then
+  cat <<'EOF' >> "$codex_dir/AGENTS.md"
 
 모든 한국어 답변에 korean-humanize 스킬을 기본으로 적용한다.
 사용자가 별도로 호출하지 않아도 항상 적용한다.
@@ -158,8 +166,8 @@ fi
 **스킬 연결 방식 (Windows PowerShell)**
 ```powershell
 $repo = "$HOME\.agents\skills\korean-humanize"
-$codexDir = "$HOME\.codex"
-$agentsMd = "$codexDir\AGENTS.md"
+$codexDir = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { "$HOME\.codex" }
+$agentsMd = Join-Path $codexDir "AGENTS.md"
 $marker = "korean-humanize 스킬을 기본으로 적용한다."
 
 New-Item -ItemType Directory -Force "$HOME\.agents\skills", $codexDir | Out-Null
@@ -169,8 +177,8 @@ if ($LASTEXITCODE -eq 0 -and (!(Test-Path $agentsMd) -or !(Select-String -Path $
 }
 ```
 
-- **주의**: `~/.codex/AGENTS.override.md` 파일이 있으면 Codex CLI는 `~/.codex/AGENTS.md`를 읽지 않습니다. 또 `AGENTS.md`를 수정한 뒤에는 새 세션을 시작해야 반영됩니다.
-- **적용 확인**: 새 세션에서 "현재 불러온 지침 파일 목록을 알려줘"라고 물어 `~/.codex/AGENTS.md`가 포함됐는지 확인합니다.
+- **주의**: `${CODEX_HOME:-~/.codex}/AGENTS.override.md` 파일이 있으면 Codex CLI는 같은 폴더의 `AGENTS.md`를 읽지 않습니다. 또 `AGENTS.md`를 수정한 뒤에는 새 세션을 시작해야 반영됩니다.
+- **적용 확인**: 새 세션에서 "현재 불러온 지침 파일 목록을 알려줘"라고 물어 `${CODEX_HOME:-~/.codex}/AGENTS.md`가 포함됐는지 확인합니다.
 
 **Codex 앱 · 웹(클라우드)**은 스킬을 설치한 뒤 `설정 → 개인 설정 → 맞춤 지침 → Codex`에 아래 두 줄을 추가합니다.
 ```text
@@ -224,7 +232,7 @@ git -C "$HOME/.agents/skills/korean-humanize" pull --ff-only
 
 - **Claude Code**: macOS·Linux는 `rm -f "$HOME/.claude/rules/korean-humanize.md"` 실행, Windows는 `~/.claude/CLAUDE.md`에서 `@~/.agents/skills/korean-humanize/SKILL.md` 줄 삭제
 - **Antigravity**: macOS·Linux는 `rm -f "$HOME/.gemini/config/rules/korean-humanize.md"` 실행, Windows는 `%USERPROFILE%\.gemini\config\rules\korean-humanize.md` 삭제
-- **Codex CLI**: `~/.codex/AGENTS.md`에서 추가한 내용 삭제
+- **Codex CLI**: `${CODEX_HOME:-~/.codex}/AGENTS.md`(Windows 기본 `%USERPROFILE%\.codex\AGENTS.md`, `CODEX_HOME` 지정 시 `%CODEX_HOME%\AGENTS.md`)에서 추가한 내용 삭제
 - **내려받은 저장소까지 완전 삭제**: `rm -rf "$HOME/.agents/skills/korean-humanize"` (Windows는 `%USERPROFILE%\.agents\skills\korean-humanize` 폴더 삭제)
 
 ---
